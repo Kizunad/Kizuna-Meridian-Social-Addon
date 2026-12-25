@@ -1,0 +1,61 @@
+{
+  "offers": [
+    {
+      "id": "meridian_social:fisherman_cooked_cod",
+      "direction": "buy",
+      "goods": {
+        "id": "minecraft:cooked_cod"
+      },
+      "price": {
+        "currency_id": "meridian_currency:copper",
+        "units": 10
+      }
+    },
+    {
+      "id": "meridian_social:fisherman_cooked_salmon",
+      "direction": "buy",
+      "goods": {
+        "id": "minecraft:cooked_salmon"
+      },
+      "price": {
+        "currency_id": "meridian_currency:copper",
+        "units": 12
+      }
+    },
+    {
+      "id": "meridian_social:fisherman_fishing_rod",
+      "direction": "buy",
+      "goods": {
+        "id": "minecraft:fishing_rod"
+      },
+      "price": {
+        "currency_id": "meridian_currency:copper",
+        "units": 60
+      }
+    },
+    {
+      "id": "meridian_social:fisherman_takes_cod",
+      "direction": "sell",
+      "goods": {
+        "id": "minecraft:cod"
+      },
+      "price": {
+        "currency_id": "meridian_currency:copper",
+        "units": 4
+      },
+      "target": 24
+    },
+    {
+      "id": "meridian_social:fisherman_takes_string",
+      "direction": "sell",
+      "goods": {
+        "id": "minecraft:string"
+      },
+      "price": {
+        "currency_id": "meridian_currency:copper",
+        "units": 5
+      },
+      "target": 16
+    }
+  ]
+}

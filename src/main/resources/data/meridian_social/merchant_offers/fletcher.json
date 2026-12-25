@@ -1,0 +1,61 @@
+{
+  "offers": [
+    {
+      "id": "meridian_social:fletcher_arrow",
+      "direction": "buy",
+      "goods": {
+        "id": "minecraft:arrow"
+      },
+      "price": {
+        "currency_id": "meridian_currency:copper",
+        "units": 2
+      }
+    },
+    {
+      "id": "meridian_social:fletcher_bow",
+      "direction": "buy",
+      "goods": {
+        "id": "minecraft:bow"
+      },
+      "price": {
+        "currency_id": "meridian_currency:copper",
+        "units": 90
+      }
+    },
+    {
+      "id": "meridian_social:fletcher_flint",
+      "direction": "buy",
+      "goods": {
+        "id": "minecraft:flint"
+      },
+      "price": {
+        "currency_id": "meridian_currency:copper",
+        "units": 4
+      }
+    },
+    {
+      "id": "meridian_social:fletcher_takes_feather",
+      "direction": "sell",
+      "goods": {
+        "id": "minecraft:feather"
+      },
+      "price": {
+        "currency_id": "meridian_currency:copper",
+        "units": 3
+      },
+      "target": 24
+    },
+    {
+      "id": "meridian_social:fletcher_takes_stick",
+      "direction": "sell",
+      "goods": {
+        "id": "minecraft:stick"
+      },
+      "price": {
+        "currency_id": "meridian_currency:copper",
+        "units": 1
+      },
+      "target": 32
+    }
+  ]
+}

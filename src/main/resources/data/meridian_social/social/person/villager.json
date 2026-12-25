@@ -1,0 +1,21 @@
+{
+  "match": {
+    "entity_type": "minecraft:villager",
+    "unless_tagged": [
+      "meridian_story.",
+      "meridian_merchants.",
+      "meridian_humanoid.visitor",
+      "meridian_humanoid.approaching",
+      "meridian_humanoid.travelling",
+      "meridian_humanoid.crisis_raider",
+      "kizuna_players_animation_mobs.skeleton.player"
+    ]
+  },
+  "leaning": "neutral",
+  "temper": "timid",
+  "acts": [
+    "ask_way",
+    "barter"
+  ],
+  "lines": "social.meridian_social.villager"
+}

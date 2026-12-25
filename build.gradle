@@ -1,0 +1,155 @@
+plugins {
+    id 'java-library'
+    alias(libs.plugins.fabric.loom)
+}
+
+group = 'dev.kizuna.meridian.social'
+version = '0.1.0'
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://maven.fabricmc.net/' }
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(libs.versions.java.get())
+    withSourcesJar()
+}
+
+dependencies {
+    // 26.x 不混淆：直接用官方名编译，模组依赖也不经重映射。
+    minecraft libs.minecraft
+    implementation libs.fabric.loader
+    implementation libs.fabric.api
+    // 人怎么站住、怎么说话归生人；出招时不许伸手归 Human；说话手势归 PA-Mobs；窗口归背包界面底座。
+    // 品德和声望怎么看人、玩家此刻方不方便，只有 bridge 包去问剧情，别的包不碰它。
+    // Kizuna 附属之间一律硬依赖，开发运行由完整装配装入同一批安装 JAR。
+    compileOnly files(kizunaWorkspace.artifact('technique', 'shared', false),
+            kizunaWorkspace.artifact('technique', 'server', false),
+            kizunaWorkspace.artifact('technique', 'fabric', false),
+            kizunaWorkspace.artifact('story', 'server', false),
+            kizunaWorkspace.artifact('story', 'fabric', false),
+            kizunaWorkspace.artifact('human', 'server', false),
+            kizunaWorkspace.artifact('human', 'fabric', false),
+            kizunaWorkspace.artifact('humanoid-threatening', 'server', false),
+            kizunaWorkspace.artifact('humanoid-threatening', 'fabric', false),
+            kizunaWorkspace.artifact('players-animation-mobs', '', false),
+            // 玩家自己抬手、抱拳那两段归动画库；两臂此刻的力气读 Framework 的身体。
+            kizunaWorkspace.artifact('players-animation', '', false),
+            kizunaWorkspace.artifact('framework', 'server', false),
+            kizunaWorkspace.artifact('inventory-ui', '', false),
+            // 铜钱买卖的窗口和真账归货币仓，货放在人的背囊里；货郎是谁只有 bridge 包去问货郎仓。
+            kizunaWorkspace.artifact('currency', '', false),
+            kizunaWorkspace.artifact('mob-inventory', 'fabric', false),
+            kizunaWorkspace.artifact('peddler-legwork', 'fabric', false),
+            // 脚边铺好的路通到哪只有 bridge 包去问铺路仓。
+            kizunaWorkspace.artifact('roads', '', false))
+    compileOnly libs.owo
+    // 身体快照是 protobuf 消息，编译时要看得见它的基类；运行时由 Framework 带着。
+    compileOnly libs.protobuf.java
+    testImplementation libs.junit4
+    // 界面库给原版类注入了接口，单测一碰原版类就要它在场。
+    testRuntimeOnly libs.owo
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = libs.versions.java.get().toInteger()
+}
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') {
+        expand([version: project.version]) { escapeBackslash = true }
+    }
+}
+
+jar { from 'LICENSE', 'NOTICE' }
+
+apply from: new File(kizunaWorkspace.directory('framework'), 'scripts/full-assembly.gradle')
+
+def gametestRunDirectory = providers.gradleProperty('gametestRunDir').getOrElse('build/gametest')
+
+sourceSets {
+    // 搭话窗只在客户端经界面底座的入口加载，和服务端代码打进同一个 JAR。
+    main.java.srcDir 'src/client/java'
+    gametest {
+        compileClasspath += main.compileClasspath + main.output
+        runtimeClasspath += main.runtimeClasspath + main.output
+    }
+    clienttest {
+        compileClasspath += main.compileClasspath + main.output
+        runtimeClasspath += main.runtimeClasspath + main.output
+    }
+}
+
+dependencies {
+    // 假玩家登录用工作区共用的内存连接。
+    gametestImplementation files(kizunaWorkspace.artifact('technique', 'fabric', false).path
+            .replace('.jar', '-test-fixtures.jar'))
+    // 侧面录像里替玩家搭话的替身也走同一套假玩家登录。
+    clienttestImplementation files(kizunaWorkspace.artifact('technique', 'fabric', false).path
+            .replace('.jar', '-test-fixtures.jar'))
+    // 录像里给本机补发气泡（气泡按真实时间留 4 秒，录像比真实时间慢）要用气泡包的类型；主代码不碰它。
+    clienttestCompileOnly files(kizunaWorkspace.artifact('humanoid-taunts', 'fabric', false))
+}
+
+loom {
+    mods {
+        meridian_social { sourceSet sourceSets.main }
+        meridian_social_gametest { sourceSet sourceSets.gametest }
+        meridian_social_clienttest { sourceSet sourceSets.clienttest }
+    }
+    runs {
+        gametest {
+            server()
+            name '江湖往来 GameTest'
+            source sourceSets.gametest
+            runDir gametestRunDirectory
+            vmArg '-Dfabric-api.gametest'
+            vmArg '-Dfabric-api.gametest.report-file=build/gametest-results.xml'
+            if (providers.gradleProperty('gametestFilter').isPresent()) {
+                vmArg "-Dfabric-api.gametest.filter=${providers.gradleProperty('gametestFilter').get()}"
+            }
+        }
+        clientGametest {
+            client()
+            source sourceSets.clienttest
+            runDir providers.gradleProperty('clienttestRunDir').getOrElse('build/clienttest')
+            vmArg '-Dfabric.client.gametest'
+            vmArg '-Dfabric.client.gametest.modid=meridian_social_clienttest'
+            // 只拍名字里带这一段的：-PsocialTake=villager
+            vmArg "-Dmeridian.social.take=${providers.gradleProperty('socialTake').getOrElse('')}"
+            programArgs '--width', '1280', '--height', '720'
+        }
+    }
+}
+
+tasks.named('runClientGametest') {
+    doFirst {
+        def directory = file(providers.gradleProperty('clienttestRunDir').getOrElse('build/clienttest'))
+        directory.mkdirs()
+        // 上一趟的结果文件留着会被当成这一趟过了。
+        new File(directory.parentFile, 'social-client-results.txt').delete()
+        new File(directory, 'options.txt').text = 'onboardAccessibility:false\nlang:zh_cn\n'
+    }
+}
+
+afterEvaluate {
+    tasks.named('runGametest') {
+        doFirst {
+            // 每局从空目录新建世界；完整装配里的 owo 缺 eula.txt 时会读控制台确认，预先写好。
+            def runDirectory = file(gametestRunDirectory)
+            runDirectory.mkdirs()
+            new File(runDirectory, 'world').deleteDir()
+            new File(runDirectory, 'eula.txt').text = 'eula=true\n'
+            new File(runDirectory, 'server.properties').text = '''online-mode=false
+server-ip=127.0.0.1
+server-port=0
+generate-structures=false
+view-distance=2
+simulation-distance=2
+'''
+        }
+    }
+}

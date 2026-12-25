@@ -1,0 +1,83 @@
+{
+  "offers": [
+    {
+      "id": "meridian_social:farmer_bread",
+      "direction": "buy",
+      "goods": {
+        "id": "minecraft:bread"
+      },
+      "price": {
+        "currency_id": "meridian_currency:copper",
+        "units": 12
+      }
+    },
+    {
+      "id": "meridian_social:farmer_baked_potato",
+      "direction": "buy",
+      "goods": {
+        "id": "minecraft:baked_potato"
+      },
+      "price": {
+        "currency_id": "meridian_currency:copper",
+        "units": 8
+      }
+    },
+    {
+      "id": "meridian_social:farmer_carrot",
+      "direction": "buy",
+      "goods": {
+        "id": "minecraft:carrot"
+      },
+      "price": {
+        "currency_id": "meridian_currency:copper",
+        "units": 4
+      }
+    },
+    {
+      "id": "meridian_social:farmer_apple",
+      "direction": "buy",
+      "goods": {
+        "id": "minecraft:apple"
+      },
+      "price": {
+        "currency_id": "meridian_currency:copper",
+        "units": 6
+      }
+    },
+    {
+      "id": "meridian_social:farmer_pumpkin_pie",
+      "direction": "buy",
+      "goods": {
+        "id": "minecraft:pumpkin_pie"
+      },
+      "price": {
+        "currency_id": "meridian_currency:copper",
+        "units": 20
+      }
+    },
+    {
+      "id": "meridian_social:farmer_takes_wheat",
+      "direction": "sell",
+      "goods": {
+        "id": "minecraft:wheat"
+      },
+      "price": {
+        "currency_id": "meridian_currency:copper",
+        "units": 3
+      },
+      "target": 32
+    },
+    {
+      "id": "meridian_social:farmer_takes_bone_meal",
+      "direction": "sell",
+      "goods": {
+        "id": "minecraft:bone_meal"
+      },
+      "price": {
+        "currency_id": "meridian_currency:copper",
+        "units": 4
+      },
+      "target": 16
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "meridian_social_gametest",
+  "version": "1.0.0",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": [
+      "dev.kizuna.meridian.social.TalkGameTest",
+      "dev.kizuna.meridian.social.ShopGameTest"
+    ]
+  },
+  "depends": {
+    "meridian_social": "*"
+  }
+}

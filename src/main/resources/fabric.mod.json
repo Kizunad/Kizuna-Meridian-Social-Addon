@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "meridian_social",
+  "version": "${version}",
+  "name": "经脉 - 江湖往来",
+  "contact": {
+    "homepage": "https://github.com/Kizunad/Kizuna-Meridian-Social-Addon",
+    "sources": "https://github.com/Kizunad/Kizuna-Meridian-Social-Addon",
+    "issues": "https://github.com/Kizunad/Kizuna-Meridian-Social-Addon/issues"
+  },
+  "description": "Right-click a person to talk: greet them, ask the way, trade, take your leave.\n对人按右键就是搭话：打招呼、问路、做买卖、告辞。",
+  "authors": [
+    "Kizunad"
+  ],
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "icon": "assets/meridian_social/icon.png",
+  "environment": "*",
+  "depends": {
+    "java": ">=25",
+    "minecraft": "26.2",
+    "fabricloader": ">=0.20.1",
+    "fabric-api": "*",
+    "meridian_story": "*",
+    "meridian_currency": "*",
+    "meridian_mob_inventory": "*",
+    "meridian_peddler": "*",
+    "meridian_roads": "*",
+    "meridian_human_host": "*",
+    "meridian_humanoid_host": "*",
+    "meridian_humanoid_taunts": "*",
+    "meridian_framework": "*",
+    "kizuna_players_animation": "*",
+    "kizuna_players_animation_mobs": "*",
+    "kizuna_inventory_ui": "*"
+  },
+  "entrypoints": {
+    "main": [
+      "dev.kizuna.meridian.social.SocialMod"
+    ],
+    "client": [
+      "dev.kizuna.meridian.social.client.SocialClient"
+    ],
+    "kizuna_inventory_ui": [
+      "dev.kizuna.meridian.social.client.TalkModule"
+    ]
+  }
+}
