@@ -33,7 +33,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SpawnEggItem;
 
-/** 江湖往来：对人按右键就是搭话，窗里列着他此刻肯做的事。 */
+/** 江湖往来：对人按右键，有货的直接开交易，没货的搭话，窗里列着他此刻肯做的事。 */
 public final class SocialMod implements ModInitializer {
     public static final String MOD_ID = "meridian_social";
     /** 手里拿着这些东西对人按右键，照旧是用这件东西，不算搭话（拴绳、铁链、刷怪蛋这类）。 */
@@ -97,8 +97,9 @@ public final class SocialMod implements ModInitializer {
         if (HumanControl.controlled(player.getUUID()) || HumanTechniqueHost.blocksUse(player, hand, null)) {
             return InteractionResult.FAIL;
         }
-        if (hand == InteractionHand.MAIN_HAND) {
-            Talks.approach(player, mob);
+        // 只有原版交易的人不拦：接下来由原版的右键开它自己的交易界面。
+        if (hand == InteractionHand.MAIN_HAND && !Talks.approach(player, mob)) {
+            return InteractionResult.PASS;
         }
         return InteractionResult.SUCCESS;
     }

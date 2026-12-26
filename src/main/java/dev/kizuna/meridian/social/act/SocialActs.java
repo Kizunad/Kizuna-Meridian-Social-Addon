@@ -1,6 +1,8 @@
 package dev.kizuna.meridian.social.act;
 
+import dev.kizuna.meridian.currency.TradeRejected;
 import dev.kizuna.meridian.social.SocialMod;
+import dev.kizuna.meridian.social.person.Person;
 import dev.kizuna.meridian.social.place.Place;
 import dev.kizuna.meridian.social.place.Places;
 import dev.kizuna.meridian.social.rules.Attitude;
@@ -62,6 +64,27 @@ public final class SocialActs {
     /** 指路的手势族，后接 {@link WayRules.Side} 的键。 */
     private static final String POINT = "social_point_";
 
+    /** 他有铜钱货单，对这名玩家也肯卖：右键直接开交易窗。 */
+    public static boolean sells(Person person, Attitude attitude) {
+        return attitude.obliging() && person.shop().isPresent() && person.acts().contains(TRADE);
+    }
+
+    /** 他手上有原版的交易，此刻也肯换。 */
+    public static boolean barters(Person person, Attitude attitude, Mob mob) {
+        return attitude.obliging() && person.acts().contains(BARTER) && mob instanceof AbstractVillager merchant
+                && !merchant.isTrading() && !merchant.getOffers().isEmpty();
+    }
+
+    /** 不经搭话窗，直接开他的交易窗；没开成返回 false。 */
+    public static boolean shop(Talk talk, String gesture) {
+        try {
+            Shops.open(talk, talk.person().shop().orElseThrow(), gesture);
+            return true;
+        } catch (TradeRejected away) {
+            return false;
+        }
+    }
+
     public static void registerBuiltIn() {
         register(new SocialAct() {
             @Override
@@ -101,12 +124,12 @@ public final class SocialActs {
 
             @Override
             public boolean offered(Talk talk) {
-                return talk.attitude().obliging() && talk.person().shop().isPresent();
+                return sells(talk.person(), talk.attitude());
             }
 
             @Override
             public void perform(Talk talk) {
-                Shops.open(talk, talk.person().shop().orElseThrow());
+                Shops.open(talk, talk.person().shop().orElseThrow(), null /* gesture */);
             }
         });
         register(new SocialAct() {
@@ -117,8 +140,7 @@ public final class SocialActs {
 
             @Override
             public boolean offered(Talk talk) {
-                return talk.attitude().obliging() && talk.mob() instanceof AbstractVillager merchant
-                        && !merchant.isTrading() && !merchant.getOffers().isEmpty();
+                return barters(talk.person(), talk.attitude(), talk.mob());
             }
 
             @Override

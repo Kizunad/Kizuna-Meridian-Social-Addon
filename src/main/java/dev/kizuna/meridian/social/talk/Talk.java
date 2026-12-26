@@ -50,6 +50,8 @@ public final class Talk {
     /** 这场搭话里问路已经指过的几处。 */
     private final Set<String> told = new HashSet<>();
     private boolean over;
+    /** 客人直奔买卖来的：只开交易窗，不开搭话窗；交易窗一关，这场也就散了。 */
+    private boolean shopping;
 
     Talk(ServerPlayer player, Mob mob, Person person, Attitude attitude, int now) {
         this.player = player;
@@ -84,6 +86,24 @@ public final class Talk {
 
     public boolean over() {
         return over;
+    }
+
+    /** 这一场只开着交易窗，搭话窗没开过。 */
+    public boolean shopping() {
+        return shopping;
+    }
+
+    void shop(boolean only) {
+        shopping = only;
+    }
+
+    /** 买着东西想说话了（交易窗已经关掉）：他招呼一声，搭话窗开出来。 */
+    public void chat() {
+        if (!over && shopping) {
+            shopping = false;
+            touch();
+            say(Fact.GREET);
+        }
     }
 
     /** 招呼、告辞各有两段的，这场搭话按这个数挑一段。 */
@@ -157,7 +177,7 @@ public final class Talk {
      * 不先让开的话，界面底座会把后开的窗挤到搭话窗底下去。
      */
     public void aside() {
-        if (!over) {
+        if (!over && !shopping) {
             Talks.aside(this);
         }
     }

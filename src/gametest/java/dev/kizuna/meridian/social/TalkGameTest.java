@@ -218,28 +218,24 @@ public final class TalkGameTest {
     }
 
     @GameTest
-    public void barterHandsAVillagerWithOffersToTheVanillaScreen(GameTestHelper test) {
+    public void villagersWithOnlyVanillaOffersGoStraightToTheVanillaScreen(GameTestHelper test) {
         TalkPlace place = new TalkPlace(test);
         TalkPlace.Visitor visitor = place.visitor(2, 2);
         Villager idler = place.stand(EntityTypes.VILLAGER, 3, 2);
         Talks.approach(visitor.player(), idler);
         test.assertFalse(visitor.states().getLast().acts().contains(SocialActs.BARTER), "没有货的村民也列了换货");
         Talks.of(visitor.player()).orElseThrow().end(TalkRules.End.GONE);
-        Villager farmer = place.stand(EntityTypes.VILLAGER, 3, 3);
-        farmer.getOffers().add(new MerchantOffer(new ItemCost(Items.WHEAT, 20), new ItemStack(Items.EMERALD), 16, 2, 0.05F));
-        Talks.approach(visitor.player(), farmer);
-        Talk talk = Talks.of(visitor.player()).orElseThrow();
-        test.assertTrue(visitor.states().getLast().acts().equals(List.of(SocialActs.ASK_WAY, SocialActs.BARTER, SocialActs.LEAVE)),
-                "有货的村民该列问路、换货和告辞：" + visitor.states().getLast().acts());
-        int heard = visitor.heard().size();
-        Talks.pick(visitor.player(), talk.id(), SocialActs.BARTER);
-        test.assertTrue(talk.over() && visitor.closes().size() == 2, "转去换货时搭话窗没关");
-        test.assertTrue(visitor.heard().size() == heard, "转去换货不该说告辞的话：" + visitor.heard());
-        test.assertFalse(farmer.isNoAi(), "转去换货没放开他");
-        test.assertTrue(farmer.getTradingPlayer() == visitor.player(), "没进原版交易");
+        Villager trader = place.stand(EntityTypes.VILLAGER, 3, 3);
+        trader.getOffers().add(new MerchantOffer(new ItemCost(Items.WHEAT, 20), new ItemStack(Items.EMERALD), 16, 2, 0.05F));
+        int windows = visitor.states().size();
+        // 只有原版交易的：这里不接，原版的右键直接开它自己的界面。
+        test.assertTrue(click(visitor, trader) == InteractionResult.PASS, "只有原版交易的人该交给原版右键");
+        test.assertTrue(Talks.of(visitor.player()).isEmpty() && visitor.states().size() == windows, "有货的村民还是先开了搭话窗");
+        trader.interact(visitor.player(), InteractionHand.MAIN_HAND, trader.position());
+        test.assertTrue(trader.getTradingPlayer() == visitor.player(), "没进原版交易");
         test.assertTrue(visitor.player().containerMenu instanceof MerchantMenu, "原版交易界面没开");
         // 交易着的人不再接搭话。
-        test.assertTrue(Talks.approach(visitor.player(), farmer) && Talks.of(visitor.player()).isEmpty(), "交易着又开了搭话");
+        test.assertTrue(Talks.approach(visitor.player(), trader) && Talks.of(visitor.player()).isEmpty(), "交易着又开了搭话");
         visitor.player().closeContainer();
         place.close();
     }

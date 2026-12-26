@@ -42,7 +42,7 @@ public final class Social {
     /**
      * 玩家对这个人伸手搭话，和右键是同一个入口；宿主自己接了右键、想转给搭话时调。
      *
-     * @return 这一下归搭话管了（开了窗，或他不理、顾不上）；不是登记过的人物返回 false
+     * @return 这一下归这里管了（开了交易窗或搭话窗，或他不理、顾不上）；不是登记过的人物、或者只有原版交易的人返回 false
      */
     public static boolean approach(ServerPlayer player, Mob mob) {
         return Talks.approach(player, mob);

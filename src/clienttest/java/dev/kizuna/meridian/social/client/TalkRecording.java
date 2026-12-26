@@ -9,6 +9,8 @@ import dev.kizuna.inventoryui.workspace.UiVersion;
 import dev.kizuna.inventoryui.window.UiWindowManager;
 import dev.kizuna.meridian.humanoid.fabric.HumanoidSpeech;
 import dev.kizuna.meridian.social.Social;
+import dev.kizuna.meridian.currency.client.CounterButtons;
+import dev.kizuna.meridian.social.SocialMod;
 import dev.kizuna.meridian.social.act.SocialActs;
 import dev.kizuna.meridian.social.place.Place;
 import dev.kizuna.meridian.social.talk.TalkWire;
@@ -210,7 +212,7 @@ public final class TalkRecording implements FabricClientGameTest {
     private enum Plot {
         /** 招呼、问一回路、告辞。 */
         PLAIN,
-        /** 对面是农夫，中间多点一回「交易」。 */
+        /** 对面是农夫：右键直接开交易窗，点「搭话」转去搭话窗，再从那里点一回「交易」。 */
         TRADE,
         /** 手里亮着剑去搭话；告辞后打他一下，再搭话他不理。 */
         ARMED
@@ -289,6 +291,9 @@ public final class TalkRecording implements FabricClientGameTest {
                 beat = "右键搭话";
                 reach();
                 until("没搭上话", server -> Talks.of(talker(server)).isPresent());
+                if (trade) {
+                    browse();
+                }
                 if (ownEyes) {
                     untilClient("窗没开", client -> module.view != null);
                     // 窗要落在画面下三分之一，不挡他的脸和手上的动作；话只有一句时窗不该留大片空底。
@@ -371,6 +376,27 @@ public final class TalkRecording implements FabricClientGameTest {
                     client.setCameraEntity(client.player);
                 });
             }
+        }
+
+        /** 右键农夫：一次就到交易窗，搭话窗不出来；再点窗上的「搭话」转过去。 */
+        private void browse() throws IOException {
+            beat = "右键直接到交易窗";
+            untilClient("右键没直接开交易窗", client -> counter() != null);
+            idle(SECOND);
+            note();
+            idle(2 * SECOND);
+            context.takeScreenshot(name + "-direct");
+            beat = "点搭话";
+            double[] spot = context.computeOnClient(client -> CounterButtons.centre(SocialMod.id("talk")));
+            context.getInput().setCursorPos(spot[0] * SCALE, spot[1] * SCALE);
+            idle(SECOND / 2);
+            context.runOnClient(client -> {
+                var event = new MouseButtonEvent(spot[0], spot[1], new MouseButtonInfo(GLFW.GLFW_MOUSE_BUTTON_LEFT, 0));
+                var screen = client.gui.screen();
+                screen.mouseClicked(event, false /* doubleClick */);
+                screen.mouseReleased(event);
+            });
+            untilClient("点了搭话交易窗没关", client -> counter() == null);
         }
 
         /** 打他一下，等他缓过来再搭话：他不开口谈，回一句、扭头不理。他这一段一直迈不开步，逃不出镜头。 */

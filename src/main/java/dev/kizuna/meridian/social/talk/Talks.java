@@ -1,5 +1,6 @@
 package dev.kizuna.meridian.social.talk;
 
+import dev.kizuna.meridian.currency.TradeCounter;
 import dev.kizuna.meridian.humanoid.fabric.HumanoidEscape;
 import dev.kizuna.meridian.humanoid.fabric.HumanoidSpeech;
 import dev.kizuna.meridian.social.SocialMod;
@@ -74,9 +75,10 @@ public final class Talks {
     }
 
     /**
-     * 玩家对这个人伸手搭话。
+     * 玩家对这个人伸手。有铜钱货单的直接开交易窗，没东西可卖的开搭话窗。
      *
-     * @return 这一下归搭话管了（开了窗，或他不理、顾不上）；不是可以搭话的人返回 false，交给别的处理
+     * @return 这一下归这里管了（开了窗，或他不理、顾不上）；不是可以搭话的人、或者只有原版交易的人返回 false，
+     *         交给别的处理（原版的右键会开原版的交易界面）
      */
     public static boolean approach(ServerPlayer player, Mob mob) {
         Optional<Person> known = Persons.of(mob);
@@ -117,12 +119,21 @@ public final class Talks {
         of(player).ifPresent(other -> other.end(TalkRules.End.APART));
         boolean armed = player.getMainHandItem().is(DRAWN_WEAPONS);
         Attitude attitude = AttitudeRules.settle(standing.regard(player, mob, person), person.temper(), armed);
+        boolean stall = SocialActs.sells(person, attitude);
+        if (!stall && SocialActs.barters(person, attitude, mob)) {
+            return false;
+        }
         Holds.hold(mob, player);
         Talk talk = new Talk(player, mob, person, attitude, now);
         BY_PLAYER.put(player.getUUID(), talk);
         BY_MOB.put(mob.getUUID(), talk);
         boolean flinch = armed && person.temper() == Temper.TIMID;
-        talk.say(talk.line(flinch ? Fact.ARMED : Fact.GREET), GestureRules.greet(attitude, flinch, talk.pick()));
+        String gesture = GestureRules.greet(attitude, flinch, talk.pick());
+        talk.shop(stall);
+        if (!stall || !SocialActs.shop(talk, gesture)) {
+            talk.shop(false);
+            talk.say(talk.line(flinch ? Fact.ARMED : Fact.GREET), gesture);
+        }
         Salutes.hail(player);
         return true;
     }
@@ -172,7 +183,7 @@ public final class Talks {
 
     static void sync(Talk talk) {
         ServerPlayer player = talk.player();
-        if (!player.hasDisconnected() && ServerPlayNetworking.canSend(player, TalkWire.State.TYPE)) {
+        if (!talk.shopping() && !player.hasDisconnected() && ServerPlayNetworking.canSend(player, TalkWire.State.TYPE)) {
             ServerPlayNetworking.send(player, new TalkWire.State(talk.id(), talk.mob().getId(),
                     talk.mob().getDisplayName(), talk.attitude().key, talk.lines(), SocialActs.offered(talk)));
         }
@@ -214,6 +225,10 @@ public final class Talks {
                     && player.level() == mob.level();
             double distance = present ? player.distanceTo(mob) : 0;
             TalkRules.ending(present, false /* trouble */, distance, talk.idle()).ifPresent(talk::end);
+            // 直奔买卖来的，交易窗一关就算告辞。
+            if (!talk.over() && talk.shopping() && !TradeCounter.trading(player, mob)) {
+                talk.end(TalkRules.End.LEFT);
+            }
             if (!talk.over()) {
                 talk.gesture();
             }
